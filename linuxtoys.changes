@@ -1,4 +1,16 @@
 -------------------------------------------------------------------
+Sat Nov 28 14:38:13 UTC 2026 - Lyra OS Release <rodrigo@lyraos.com.br>
+
+- Update to upstream LinuxToys 7.12.1:
+  * fix: wrong permissions on nix subsystem GPU setup and config file
+    clobbering
+  * backend: nix subsystem on non-standard directory settings
+  * uiux: nix subsystem activation dialog improvements
+  * fix: #1602 - preflight failure due to architecture naming differences
+  * fix: #1601 - missing dependencies
+- Keep upstream self-update paths disabled in favor of signed RPM updates.
+
+-------------------------------------------------------------------
 Mon Nov 23 11:40:00 UTC 2026 - Lyra OS Release <rodrigo@lyraos.com.br>
 
 - Update to upstream LinuxToys 7.11.6 (7.11.1 to 7.11.6):
