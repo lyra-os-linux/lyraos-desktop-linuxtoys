@@ -1,12 +1,31 @@
 diff -ruN a/usr/share/linuxtoys/app/manifest_helper.py b/usr/share/linuxtoys/app/manifest_helper.py
 --- a/usr/share/linuxtoys/app/manifest_helper.py
 +++ b/usr/share/linuxtoys/app/manifest_helper.py
-@@ -984,10 +984,8 @@
+@@ -1344,29 +1344,8 @@
                  resp = 'n'
          
          if resp == 'y':
+-            # The prompt (or the headless service's start) may outlast the
+-            # release check: another update path could have installed the
+-            # release in the meantime. Re-verify before touching packages.
+-            proceed, _latest = recheck_update_available()
+-            if not proceed:
+-                print("✓ It's already on the latest available version.")
+-                return False
 -            try:
--                subprocess.run(['sh', '-c', 'curl -fsSL https://linux.toys/install.sh | bash'], check=True)
+-                # The headless service has no controlling terminal: reuse the
+-                # GUI's background updater, which pre-authenticates through the
+-                # shared library and sources the installer in the same shell
+-                # instead of losing sudo's authorization through a pipe.
+-                if os.environ.get('UPD_SERVICE') == '1':
+-                    from .updater.update_helper import run_background_update
+-                    success, error = run_background_update()
+-                    if success:
+-                        print("✓ LinuxToys updated.")
+-                    else:
+-                        print(f"✗ An error occurred during the update process.\n{error}")
+-                else:
+-                    subprocess.run(['sh', '-c', 'curl -fsSL https://linux.toys/install.sh | bash'], check=True)
 -            except Exception as e:
 -                print(f"✗ An error occurred during the update process.\n{str(e)}")
 +            print("LinuxToys is managed by Lyra OS. Install application updates "
@@ -17,8 +36,8 @@ diff -ruN a/usr/share/linuxtoys/app/manifest_helper.py b/usr/share/linuxtoys/app
 diff -ruN a/usr/share/linuxtoys/app/tui/runner_helper.py b/usr/share/linuxtoys/app/tui/runner_helper.py
 --- a/usr/share/linuxtoys/app/tui/runner_helper.py
 +++ b/usr/share/linuxtoys/app/tui/runner_helper.py
-@@ -2579,10 +2579,10 @@
-         if not wants_update:
+@@ -3479,10 +3479,10 @@
+             self.notify("✓ It's already on the latest available version")
              return
  
 -        self._running_is_update = True
@@ -35,7 +54,7 @@ diff -ruN a/usr/share/linuxtoys/app/tui/runner_helper.py b/usr/share/linuxtoys/a
 diff -ruN a/usr/share/linuxtoys/app/updater/update_dialog.py b/usr/share/linuxtoys/app/updater/update_dialog.py
 --- a/usr/share/linuxtoys/app/updater/update_dialog.py
 +++ b/usr/share/linuxtoys/app/updater/update_dialog.py
-@@ -139,39 +139,11 @@
+@@ -165,39 +165,11 @@
  
      def _run_process(self):
          self.destroy()
@@ -83,8 +102,8 @@ diff -ruN a/usr/share/linuxtoys/app/updater/update_dialog.py b/usr/share/linuxto
 diff -ruN a/usr/share/linuxtoys/app/updater/update_helper.py b/usr/share/linuxtoys/app/updater/update_helper.py
 --- a/usr/share/linuxtoys/app/updater/update_helper.py
 +++ b/usr/share/linuxtoys/app/updater/update_helper.py
-@@ -206,9 +206,6 @@
-     return helper._compare_versions(current, latest) != 1, latest
+@@ -339,9 +339,6 @@
+     return helper._compare_versions(helper._current_ver, latest) == 1, latest
  
  
 -INSTALLER_URL = "https://linux.toys/install.sh"
@@ -93,7 +112,7 @@ diff -ruN a/usr/share/linuxtoys/app/updater/update_helper.py b/usr/share/linuxto
  def is_steamos() -> bool:
      """Whether this host is SteamOS (its installer takes the AppImage path)."""
      try:
-@@ -244,65 +241,12 @@
+@@ -377,65 +374,12 @@
      and ``set -o pipefail`` so a failed installer download never reports
      success through the pipe.
      """
@@ -111,7 +130,7 @@ diff -ruN a/usr/share/linuxtoys/app/updater/update_helper.py b/usr/share/linuxto
 -        # install.sh takes the user-level AppImage/Gear Lever update path on
 -        # SteamOS: no library pre-auth, no native package operations.
 -        script = (
--            "#!/bin/bash\n"
+-            "#!/usr/bin/env bash\n"
 -            "# architectures: x86_64, aarch64\n"
 -            "set -o pipefail\n"
 -            f"{curl_pipe}"
@@ -122,7 +141,7 @@ diff -ruN a/usr/share/linuxtoys/app/updater/update_helper.py b/usr/share/linuxto
 -
 -    if mode == "terminal":
 -        script = (
--            "#!/bin/bash\n"
+-            "#!/usr/bin/env bash\n"
 -            "# architectures: x86_64, aarch64\n"
 -            "set -o pipefail\n"
 -            'source "$SCRIPT_DIR/libs/linuxtoys.bash"\n'
@@ -165,7 +184,7 @@ diff -ruN a/usr/share/linuxtoys/app/updater/update_helper.py b/usr/share/linuxto
  
  
  def run_background_update():
-@@ -313,64 +257,7 @@
+@@ -446,64 +390,7 @@
      the user-level AppImage/Gear Lever update path. Returns
      (success, error_message).
      """
