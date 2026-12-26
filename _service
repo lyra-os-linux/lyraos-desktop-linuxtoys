@@ -2,11 +2,11 @@
   <service name="download_url">
     <param name="protocol">https</param>
     <param name="host">github.com</param>
-    <param name="path">/psygreg/linuxtoys/releases/download/7.12.1/linuxtoys-7.12.1.tar.xz</param>
+    <param name="path">/psygreg/linuxtoys/releases/download/7.2026.1224.0/linuxtoys-7.2026.1224.0.tar.xz</param>
   </service>
   <service name="verify_file">
-    <param name="file">_service:download_url:linuxtoys-7.12.1.tar.xz</param>
+    <param name="file">_service:download_url:linuxtoys-7.2026.1224.0.tar.xz</param>
     <param name="verifier">sha256</param>
-    <param name="checksum">82c2d82c97b11db659f7a905e3e6279e18e94b8f7a2fdb1ab249b3d1f7a316e2</param>
+    <param name="checksum">8d918d04f3cc8e44371de5c15789d77751655bfb4057143827ee46cd539eb594</param>
   </service>
 </services>
